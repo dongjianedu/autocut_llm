@@ -161,6 +161,30 @@ def main():
         choices=["cpu", "cuda"],
         help="Force to CPU or GPU for transcribing. In default automatically use GPU if available.",
     )
+    parser.add_argument(
+        "-p",
+        "--pipeline",
+        help="Run full LLM-powered editing pipeline (transcribe + LLM filter/refine/highlight + cut)",
+        action=argparse.BooleanOptionalAction,
+    )
+    parser.add_argument(
+        "--llm-model",
+        type=str,
+        default="deepseek-v4-pro",
+        help="LLM model name for filtering/refining (default: deepseek-v4-pro)",
+    )
+    parser.add_argument(
+        "--llm-api-key",
+        type=str,
+        default=None,
+        help="API key for LLM (reads OPENAI_API_KEY env var if not set)",
+    )
+    parser.add_argument(
+        "--llm-base-url",
+        type=str,
+        default=None,
+        help="API base URL for LLM (reads OPENAI_BASE_URL env var if not set)",
+    )
 
     args = parser.parse_args()
 
@@ -193,8 +217,12 @@ def main():
         Daemon(args).run()
     elif args.s:
         utils.compact_rst(args.inputs[0], args.encoding)
+    elif args.pipeline:
+        from .llm_pipeline import LLMPipeline
+
+        LLMPipeline(args).run()
     else:
-        logging.warning("No action, use -c, -t or -d")
+        logging.warning("No action, use -c, -t, -d, or -p")
 
 
 if __name__ == "__main__":

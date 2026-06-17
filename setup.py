@@ -9,6 +9,7 @@ requirements = [
     "pydub",
     "srt",
     "torchaudio",
+    "python-dotenv",
     "tqdm",
 ]
 
